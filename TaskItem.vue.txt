@@ -1,0 +1,48 @@
+<!-- TaskItem.vue 中添加编辑功能 -->
+<template>
+  <div class="task-item" :class="{ editing: isEditing }">
+    <!-- 查看状态 -->
+    <div v-if="!isEditing" @dblclick="enterEdit">
+      <h3>{{ task.title }}</h3>
+      <p>{{ task.content }}</p >
+    </div>
+    <!-- 编辑状态 -->
+    <div v-else>
+      <input v-model="editTitle" type="text" placeholder="任务标题" />
+      <textarea v-model="editContent" placeholder="任务内容"></textarea>
+      <button @click="saveEdit">保存</button>
+      <button @click="cancelEdit">取消</button>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  props: { task: Object },
+  data() {
+    return {
+      isEditing: false,
+      editTitle: '',
+      editContent: ''
+    };
+  },
+  methods: {
+    enterEdit() {
+      this.isEditing = true;
+      this.editTitle = this.task.title;
+      this.editContent = this.task.content;
+    },
+    saveEdit() {
+      this.$emit('update-task', {
+        ...this.task,
+        title: this.editTitle,
+        content: this.editContent
+      });
+      this.isEditing = false;
+    },
+    cancelEdit() {
+      this.isEditing = false;
+    }
+  }
+};
+</script>
